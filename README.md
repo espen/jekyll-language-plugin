@@ -18,6 +18,7 @@ This plugin has been developed with user-simplicity in mind. It does not require
 * Works with `jekyll serve --watch`
 * Supports includes translated into multiple languages
 * Includes language and date translations for 82 languages
+* Supports fallback language for missing translations
 
 ## Installation
 
@@ -47,6 +48,23 @@ gems:
 ## Getting Started
 
 The [repository's wiki][wiki] contains detailed information on how to get [started using the plugin][getting-started].
+
+## Configuration Options
+
+### Fallback Language
+
+When a translation key is missing for a language, the plugin can fall back to a configured default language instead of raising an error. Add this to your `_config.yml`:
+
+```yaml
+fallback_language: en
+```
+
+With this configuration, if a German page requests a translation key that doesn't exist in `_data/lang/de.yml`, the plugin will look for it in `_data/lang/en.yml` before failing.
+
+This is useful when:
+- Incrementally translating a site
+- Some content is only available in certain languages
+- You want to ensure the site builds even with incomplete translations
 
 # Example Site
 
