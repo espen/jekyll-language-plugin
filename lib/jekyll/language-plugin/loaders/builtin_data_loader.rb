@@ -31,7 +31,7 @@ module Jekyll
         def get(key, language)
           return nil unless loaded?(language)
 
-          traverse_hash(@data, resolve_dot_notation([language, key]))
+          slug_first(traverse_hash(@data, resolve_dot_notation([language, key])))
         end
       end
     end

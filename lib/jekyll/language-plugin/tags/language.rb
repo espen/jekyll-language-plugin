@@ -7,27 +7,31 @@ module Jekyll
       class LanguageTag < Liquid::Tag
         def initialize(tag_name, markup, tokens)
           super
-          @markup = markup
-        end
+          p = Liquid::Parser.new(markup)
+          @key_markup = p.expression
+          @key = Liquid::Expression.parse(@key_markup)
 
-        def render(context)
-          p = Liquid::Parser.new(@markup)
-          name = Liquid::Expression.parse(exp = p.expression)
-          key = context.evaluate(name)
-          raise Liquid::SyntaxError.new("Invalid language key expression: #{exp}") if key.nil?
-
-          tokens = Array.new
+          @params = Array.new
           if p.consume?(:colon)
             loop do
-              arg = Liquid::Expression.parse(exp = p.expression)
-              token = context.evaluate(arg)
-              raise Liquid::SyntaxError.new("Invalid parameter expression: #{exp}") if token.nil?
-              tokens.push(token)
+              exp = p.expression
+              @params.push([exp, Liquid::Expression.parse(exp)])
               break if !p.consume?(:comma)
             end
           end
+        end
 
-           Jekyll::LanguagePlugin::LiquidContext.get_language_string(context, key, tokens)
+        def render(context)
+          key = context.evaluate(@key)
+          raise Liquid::SyntaxError.new("Invalid language key expression: #{@key_markup}") if key.nil?
+
+          tokens = @params.map do |exp, param|
+            token = context.evaluate(param)
+            raise Liquid::SyntaxError.new("Invalid parameter expression: #{exp}") if token.nil?
+            token
+          end
+
+          Jekyll::LanguagePlugin::LiquidContext.get_language_string(context, key, tokens)
         end
       end
     end

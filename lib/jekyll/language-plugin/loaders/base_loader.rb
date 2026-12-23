@@ -36,11 +36,15 @@ module Jekyll
             return nil unless hash.key?(key)
             hash = hash[key]
           end
-          if hash.is_a?(Hash)
-            hash.sort_by {|k,v|k == 'slug' ? 0 : 1}.to_h
-          else
-            hash
-          end
+          hash
+        end
+
+        # A hash of translations becomes URL placeholders (t.slug, t.title),
+        # and the parser needs slug to be the first of them.
+        def slug_first(value)
+          return value unless value.is_a?(Hash) && value.key?('slug')
+          return value if value.first[0] == 'slug'
+          { 'slug' => value['slug'] }.merge(value)
         end
 
         def resolve_dot_notation(keys)
